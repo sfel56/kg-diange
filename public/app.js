@@ -1,5 +1,6 @@
 const API_KEY = "256809bdb6e0732d70a1c36c956a4a5c56c9679924ae7830fa54b57c438668fe";
 const API_BASE = "/api/music";
+const API_URL = "https://cyapi.top/API/kugou_music.php";
 
 const searchInput = document.getElementById("searchInput");
 const searchBtn = document.getElementById("searchBtn");
@@ -48,12 +49,18 @@ function showToast(msg) {
 }
 
 async function fetchJson(params) {
-  const qs = new URLSearchParams(params);
-  const res = await fetch(`${API_BASE}?${qs.toString()}`);
-  if (!res.ok) {
-    throw new Error(`请求失败 (HTTP ${res.status})`);
+  const url = new URL(API_URL);
+  url.searchParams.set("apikey", API_KEY);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  try {
+    const r = await fetch(url.toString(), { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const text = await r.text();
+    return JSON.parse(text);
+  } catch (e) {
+    if (e.name === "TimeoutError") throw new Error("请求超时，请重试");
+    throw new Error(`请求失败: ${e.message}`);
   }
-  return res.json();
 }
 
 function renderResults(list) {
