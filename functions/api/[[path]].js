@@ -16,7 +16,8 @@ export async function onRequestGet(context) {
     try {
       const params = new URLSearchParams({ apikey: '256809bdb6e0732d70a1c36c956a4a5c56c9679924ae7830fa54b57c438668fe', id });
       const r = await fetch(`https://cyapi.top/API/kugou_music.php?${params.toString()}`, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' }
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' },
+        signal: AbortSignal.timeout(10000)
       });
       const j = await r.json();
       if (!j.data?.url) throw new Error('未获取到播放地址');
@@ -55,7 +56,8 @@ export async function onRequestGet(context) {
   const target = `https://cyapi.top/API/kugou_music.php?${params.toString()}`;
   try {
     const r = await fetch(target, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' }
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' },
+      signal: AbortSignal.timeout(10000)
     });
     const text = await r.text().then(t => t.replace(/http:\/\/(imge\.kugou\.com|singerimg\.kugou\.com)\//g, 'https://$1/'));
     return new Response(text, {
